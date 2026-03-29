@@ -1,0 +1,16 @@
+week 2:
+python -c "from src.lexer import lexer; print(list(lexer('int x = 5;')))"
+ python -c "from src.lexer import get_tokens; print(get_tokens('int x = 5;'))"
+files: pytest tests/test_lexer.py -v
+
+week 3:
+python -c "from src.lexer import lexer, Token; from src.parser import Parser; tokens=[Token(t.split(':')[0], t.split(':')[1]) for t in lexer('int main(){}')]; p=Parser(tokens); print('Parser:', p.parse())"
+pytest tests/test_parser.py -v
+
+week 4:
+pytest tests/test_semantics.py -v
+
+full:
+uvicorn src.api.main:app --port 8000
+http://localhost:8000/docs
+

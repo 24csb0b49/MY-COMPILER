@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ML Compiler Detector</title>
+    <style>
+        body {
+            background: #1e1e1e;
+            color: #ddd;
+            font-family: Consolas, monospace;
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+        }
+
+        .editor {
+            width: 50%;
+            padding: 10px;
+            background: #1e1e1e;
+            border-right: 2px solid #333;
+        }
+
+        textarea {
+            width: 100%;
+            height: 90%;
+            background: #1e1e1e;
+            color: #fff;
+            border: none;
+            outline: none;
+            font-size: 14px;
+            resize: none;
+        }
+
+        .output {
+            width: 50%;
+            padding: 10px;
+            overflow-y: auto;
+        }
+
+        button {
+            background: #0e639c;
+            color: white;
+            border: none;
+            padding: 10px;
+            cursor: pointer;
+            margin-bottom: 10px;
+        }
+
+        .error-box {
+            padding: 8px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+
+        .lex { background: #5a1d1d; }
+        .syntax { background: #5a3d1d; }
+        .semantic { background: #1d3d5a; }
+        .gcc { background: #3d1d5a; }
+
+        .ok {
+            color: #00ff88;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LEFT: CODE EDITOR -->
+    <div class="editor">
+        <button onclick="analyzeCode()">▶ Run Analysis</button>
+
+        <textarea id="codeInput">
+int main() {
+    int x = 5
+    y = 10;
+    int x = 7;
+    return 0;
+}
+        </textarea>
+    </div>
+
+    <!-- RIGHT: OUTPUT -->
+    <div class="output" id="output">
+        <h3>Results</h3>
+    </div>
+
+</div>
+
+<script>
+async function analyzeCode() {
+    const code = document.getElementById("codeInput").value;
+    const output = document.getElementById("output");
+
+    output.innerHTML = "⏳ Analyzing...";
+
+    try {
+        const res = await fetch("http://127.0.0.1:8000/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code })
+        });
+
+        const data = await res.json();
+
+        let html = "<h3>🔍 Analysis Result</h3>";
+
+        // ✅ ML Prediction
+        html += `<p><b>🤖 ML Prediction:</b> ${data.ml_prediction}</p>`;
+
+        if (data.errors.length === 0) {
+            html += `<p class="ok">✅ No Errors Found</p>`;
+        }
+
+        data.errors.forEach(err => {
+            html += `
+                <div class="error-box ${err.phase}">
+                    <b>${err.phase.toUpperCase()} ERROR</b><br>
+                    Line: ${err.line}<br>
+                    Message: ${err.msg}<br>
+                    Confidence: ${err.conf || 1.0}
+                </div>
+            `;
+        });
+
+        output.innerHTML = html;
+
+    } catch (e) {
+        output.innerHTML = "❌ API ERROR (Check server)";
+    }
+}
+</script>
+
+</body>
+</html>
